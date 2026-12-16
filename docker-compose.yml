@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ovro-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ovro
+      POSTGRES_PASSWORD: ovro_dev_password
+      POSTGRES_DB: ovro
+    ports:
+      - "5432:5432"
+    volumes:
+      - ovro_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ovro -d ovro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    image: node:22-alpine
+    container_name: ovro-api
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      CORS_ORIGIN: http://localhost:3000
+      DATABASE_URL: postgresql://ovro:ovro_dev_password@postgres:5432/ovro
+      JWT_SECRET: ${JWT_SECRET:-replace-in-production-32-char-secret}
+      VAULT_ENCRYPTION_KEY: ${VAULT_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      PSEUDONYM_SALT: ${PSEUDONYM_SALT:-replace-in-production-salt}
+      STELLAR_NETWORK: TESTNET
+      SOROBAN_CONTRACT_ID: ${SOROBAN_CONTRACT_ID:-}
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "apk add --no-cache python3 && npm run build --workspace=@ovro/shared && npm run build --workspace=@ovro/api && npm run start --workspace=@ovro/api"
+
+  web:
+    image: node:22-alpine
+    container_name: ovro-web
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_STELLAR_NETWORK: TESTNET
+      NEXT_PUBLIC_SOROBAN_CONTRACT_ID: ${SOROBAN_CONTRACT_ID:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    command: sh -c "npm run build --workspace=@ovro/web && npm run start --workspace=@ovro/web"
+
+volumes:
+  ovro_pgdata:

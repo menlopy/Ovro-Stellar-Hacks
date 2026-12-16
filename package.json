@@ -1,0 +1,27 @@
+{
+  "name": "ovro-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OVRO — The People's Data Economy (Decentralized Personal Data Licensing, Privacy-Preserving Compute & Stellar Settlement)",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev --workspace=@ovro/api\" \"npm run dev --workspace=@ovro/web\"",
+    "dev:api": "npm run dev --workspace=@ovro/api",
+    "dev:web": "npm run dev --workspace=@ovro/web",
+    "start:fast": "npm run build && concurrently -n api,web -c green,cyan \"npm run start --workspace=@ovro/api\" \"npm run start --workspace=@ovro/web\"",
+    "db:reset": "node -e \"const fs=require('fs'); fs.rmSync('apps/api/data',{recursive:true,force:true}); fs.rmSync('apps/api/storage',{recursive:true,force:true}); console.log('OVRO local database & vault reset.');\"",
+    "build": "npm run build --workspace=@ovro/shared && npm run build --workspace=@ovro/api && npm run build --workspace=@ovro/web",
+    "seed": "npm run seed --workspace=@ovro/api",
+    "test": "npm run test --workspace=@ovro/api",
+    "test:worker": "python -m unittest discover -s workers/compute-worker -p \"test_*.py\" -v",
+    "typecheck": "npm run typecheck --workspace=@ovro/shared && npm run typecheck --workspace=@ovro/api && npm run typecheck --workspace=@ovro/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0",
+    "typescript": "^5.7.3"
+  }
+}
