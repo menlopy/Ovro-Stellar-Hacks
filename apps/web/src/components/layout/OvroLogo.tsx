@@ -22,14 +22,19 @@ export function OvroLogo({
   className?: string;
 }) {
   const textClasses = {
-    sm: "text-[17px] tracking-[0.1em]",
-    md: "text-[20px] tracking-[0.11em]",
-    lg: "text-[23px] tracking-[0.12em]",
-    xl: "text-[30px] tracking-[0.13em]",
+    sm: "text-[18px] tracking-[0.04em]",
+    md: "text-[21px] tracking-[0.04em]",
+    lg: "text-[24px] tracking-[0.05em]",
+    xl: "text-[32px] tracking-[0.05em]",
   }[wordmarkSize];
 
   return (
-    <div className={cn("inline-flex items-center gap-3 select-none", className)}>
+    <div
+      className={cn(
+        "group inline-flex items-center gap-2.5 select-none",
+        className
+      )}
+    >
       <svg
         width={size}
         height={size}
@@ -37,16 +42,32 @@ export function OvroLogo({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0"
+        className="shrink-0 overflow-visible"
       >
         {/* Row 1 */}
         <rect x="2" y="2" width="26" height="26" rx="5.5" fill="#F5F5F0" />
         <rect x="33" y="2" width="26" height="26" rx="5.5" fill="#F5F5F0" />
 
-        {/* Row 2 — Electric Lime blocks with exact subtle right offset on the third block */}
+        {/* Row 2 — Electric Lime blocks with subtle hover micro-glide */}
         <rect x="2" y="33" width="26" height="26" rx="5.5" fill="#F5F5F0" />
-        <rect x="33" y="33" width="26" height="26" rx="5.5" fill="#B7F34A" />
-        <rect x="72" y="33" width="26" height="26" rx="5.5" fill="#B7F34A" />
+        <rect
+          x="33"
+          y="33"
+          width="26"
+          height="26"
+          rx="5.5"
+          fill="#B7F34A"
+          className="transition-transform duration-300 ease-out group-hover:translate-x-[1.5px]"
+        />
+        <rect
+          x="72"
+          y="33"
+          width="26"
+          height="26"
+          rx="5.5"
+          fill="#B7F34A"
+          className="transition-all duration-300 ease-out group-hover:-translate-x-[4px] group-hover:fill-[#D9FF8F]"
+        />
 
         {/* Row 3 */}
         <rect x="2" y="64" width="26" height="26" rx="5.5" fill="#F5F5F0" />
@@ -57,7 +78,7 @@ export function OvroLogo({
       {showWordmark && (
         <span
           className={cn(
-            "font-brand font-medium leading-none text-offwhite",
+            "font-wordmark font-medium leading-none text-offwhite/95 transition-colors duration-300 group-hover:text-offwhite",
             textClasses
           )}
         >

@@ -28,6 +28,7 @@ const config: Config = {
       },
       fontFamily: {
         brand: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
+        wordmark: ["Outfit", "Inter", "system-ui", "sans-serif"],
         sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "monospace"],
       },

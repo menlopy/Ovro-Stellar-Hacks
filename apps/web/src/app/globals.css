@@ -16,6 +16,10 @@
     border-color: var(--border-hairline);
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     background-color: var(--bg-obsidian);
