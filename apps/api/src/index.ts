@@ -8,9 +8,9 @@ async function bootstrap() {
   await seedIfEmpty();
 
   const app = createApp();
-  app.listen(config.port, () => {
+  app.listen(config.port, "0.0.0.0", () => {
     console.log(
-      `[OVRO API] Listening on http://localhost:${config.port} (db=${getDbMode()}, stellar=${config.stellar.network})`
+      `[OVRO API] Listening on http://0.0.0.0:${config.port} (db=${getDbMode()}, stellar=${config.stellar.network})`
     );
   });
 }

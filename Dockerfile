@@ -23,13 +23,15 @@ COPY workers/compute-worker ./workers/compute-worker
 
 # Build shared types and API server
 RUN npm run build --workspace=@ovro/shared \
-  && npm run build --workspace=@ovro/api
+  && npm run build --workspace=@ovro/api \
+  && mkdir -p /app/apps/api/data /app/apps/api/storage/vault \
+  && chmod -R 777 /app/apps/api/data /app/apps/api/storage
 
 ENV NODE_ENV=production
 ENV PYTHON_BIN=python3
-ENV PORT=4000
+ENV PORT=7860
 
-EXPOSE 4000
+EXPOSE 7860
 
 WORKDIR /app/apps/api
 CMD ["node", "dist/index.js"]
