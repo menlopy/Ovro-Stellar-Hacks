@@ -18,6 +18,7 @@ import adminRoutes from "./routes/admin";
 
 export function createApp() {
   const app = express();
+  app.set("trust proxy", 1);
 
   app.use(
     helmet({
@@ -26,7 +27,13 @@ export function createApp() {
   );
   app.use(
     cors({
-      origin: config.corsOrigin,
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        if (config.corsOrigins.includes("*") || config.corsOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS origin not allowed: ${origin}`));
+      },
       credentials: true,
     })
   );

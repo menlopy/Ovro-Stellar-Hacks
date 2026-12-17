@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: ovro-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PYTHON_BIN
+        value: python3
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PSEUDONYM_SALT
+        generateValue: true
+      - key: VAULT_ENCRYPTION_KEY
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        value: pglite://./data/pgdata
+      - key: STELLAR_NETWORK
+        value: TESTNET
+      - key: STELLAR_NETWORK_PASSPHRASE
+        value: "Test SDF Network ; September 2015"
+      - key: STELLAR_HORIZON_URL
+        value: https://horizon-testnet.stellar.org
+      - key: STELLAR_SOROBAN_RPC_URL
+        value: https://soroban-testnet.stellar.org
+      - key: SOROBAN_CONTRACT_ID
+        value: CB3J3TGNHX5OYR477ZT2ABC2O6PY53WLXQDEWMQ7T6U7S7AWNWKFNEQX
+      - key: STELLAR_USDC_ISSUER
+        value: GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5
+      - key: STELLAR_USDC_SAC_ID
+        value: CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA
+      - key: STELLAR_TREASURY_PUBLIC_KEY
+        value: GAOF6YZP6JFYEYJYC3XALWPPIDDWBOTC6FL4NB6ISCKP7M7MFW5FE7IK

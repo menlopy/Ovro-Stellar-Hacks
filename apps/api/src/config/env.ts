@@ -31,8 +31,12 @@ export const vaultEncryptionKeyBuffer: Buffer = /^[0-9a-fA-F]{64}$/.test(rawVaul
 export const config = {
   nodeEnv: process.env.NODE_ENV || "development",
   isProd,
-  port: Number(process.env.API_PORT || 4000),
+  port: Number(process.env.PORT || process.env.API_PORT || 4000),
   corsOrigin: process.env.CORS_ORIGIN || "http://localhost:3000",
+  corsOrigins: (process.env.CORS_ORIGIN || "http://localhost:3000")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
   databaseUrl: process.env.DATABASE_URL || "pglite://./data/pgdata",
   jwtSecret: resolveSecret(
     "JWT_SECRET",
@@ -46,7 +50,8 @@ export const config = {
     process.cwd(),
     process.env.VAULT_STORAGE_DIR || "./storage/vault"
   ),
-  pythonBin: process.env.PYTHON_BIN || "python",
+  pythonBin:
+    process.env.PYTHON_BIN || (process.platform === "win32" ? "python" : "python3"),
   computeWorkerPath: path.resolve(
     process.cwd(),
     "../../workers/compute-worker/worker.py"
