@@ -76,6 +76,7 @@ export function computeConsentHash(input: {
 // --- Encrypted Vault Object Storage (AES-256-GCM) ---
 export interface EncryptedObjectResult {
   storageObjectKey: string;
+  encryptedCiphertext: string;
   encryptionIv: string;
   encryptionAuthTag: string;
   contentSha256: string;
@@ -88,7 +89,6 @@ export function encryptAndStoreDataset(
   storageDirOverride?: string
 ): EncryptedObjectResult {
   const storageDir = storageDirOverride || config.vaultStorageDir;
-  fs.mkdirSync(storageDir, { recursive: true });
 
   const plaintext = Buffer.from(JSON.stringify(records), "utf8");
   const contentSha256 = crypto
@@ -104,11 +104,17 @@ export function encryptAndStoreDataset(
   const authTag = cipher.getAuthTag();
 
   const objectKey = `${datasetId}.enc.bin`;
-  const filePath = path.join(storageDir, objectKey);
-  fs.writeFileSync(filePath, ciphertext, { mode: 0o600 });
+  try {
+    fs.mkdirSync(storageDir, { recursive: true });
+    const filePath = path.join(storageDir, objectKey);
+    fs.writeFileSync(filePath, ciphertext, { mode: 0o600 });
+  } catch {
+    // In read-only serverless environments (e.g. Vercel), encrypted ciphertext is persisted in PostgreSQL
+  }
 
   return {
     storageObjectKey: objectKey,
+    encryptedCiphertext: ciphertext.toString("base64"),
     encryptionIv: iv.toString("hex"),
     encryptionAuthTag: authTag.toString("hex"),
     contentSha256,
@@ -121,17 +127,21 @@ export function decryptStoredDataset(
   storageObjectKey: string,
   encryptionIvHex: string,
   encryptionAuthTagHex: string,
-  storageDirOverride?: string
+  storageDirOverride?: string,
+  encryptedCiphertextBase64?: string | null
 ): Record<string, unknown>[] {
   const storageDir = storageDirOverride || config.vaultStorageDir;
   const safeName = path.basename(storageObjectKey);
   const filePath = path.join(storageDir, safeName);
 
-  if (!fs.existsSync(filePath)) {
+  let ciphertext: Buffer;
+  if (fs.existsSync(filePath)) {
+    ciphertext = fs.readFileSync(filePath);
+  } else if (encryptedCiphertextBase64) {
+    ciphertext = Buffer.from(encryptedCiphertextBase64, "base64");
+  } else {
     throw new Error(`Encrypted vault object missing for dataset ${datasetId}`);
   }
-
-  const ciphertext = fs.readFileSync(filePath);
   const iv = Buffer.from(encryptionIvHex, "hex");
   const authTag = Buffer.from(encryptionAuthTagHex, "hex");
 

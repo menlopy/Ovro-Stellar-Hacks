@@ -10,6 +10,7 @@ import { config } from "../config/env";
 import { getDb } from "../db";
 import { computeJobs, datasets, licenses } from "../db/schema";
 import { decryptStoredDataset } from "./crypto";
+import { runInProcessPrivacyCompute } from "./computeFallback";
 import {
   ContributorMetricInput,
   executeAndPersistRevenueDistribution,
@@ -129,6 +130,10 @@ export async function runIsolatedPythonWorker(
   privacyReport: Record<string, unknown>;
   durationMs: number;
 }> {
+  if (process.env.VERCEL || !fs.existsSync(config.computeWorkerPath)) {
+    return runInProcessPrivacyCompute(payload);
+  }
+
   const startedAt = Date.now();
   const ephemeralDir = fs.mkdtempSync(path.join(os.tmpdir(), "ovro-compute-"));
   const inputFile = path.join(ephemeralDir, "job_input.json");
@@ -198,6 +203,12 @@ export async function runIsolatedPythonWorker(
       privacyReport: parsed.privacy_report,
       durationMs: Date.now() - startedAt,
     };
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === "ENOENT") {
+      return runInProcessPrivacyCompute(payload);
+    }
+    throw err;
   } finally {
     // Ephemeral workspace scrubbing — raw decrypted datasets never persist after compute
     try {
@@ -301,7 +312,9 @@ export async function executeComputeJob(params: {
         dataset.id,
         dataset.storageObjectKey,
         dataset.encryptionIv,
-        dataset.encryptionAuthTag
+        dataset.encryptionAuthTag,
+        undefined,
+        dataset.encryptedCiphertext
       );
       return {
         datasetId: dataset.id,

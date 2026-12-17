@@ -63,8 +63,9 @@ router.get("/", requireAuth, requireRole("INDIVIDUAL", "ADMIN"), async (req, res
         .filter((p) => p.datasetId === ds.id)
         .reduce((sum, p) => sum + p.amountUsd, 0);
 
+      const { encryptedCiphertext: _omit, ...publicDs } = ds;
       return {
-        ...ds,
+        ...publicDs,
         activeLicensesCount: dsLicenses.filter((l) => l.status === "ACTIVE").length,
         pendingLicensesCount: dsLicenses.filter((l) => l.status === "PENDING").length,
         totalEarnedUsd: Number(dsEarnings.toFixed(2)),
@@ -123,6 +124,7 @@ router.post("/", requireAuth, requireRole("INDIVIDUAL"), async (req, res) => {
         estimatedValueUsd: analysis.estimatedValueUsd,
         permissions,
         storageObjectKey: encrypted.storageObjectKey,
+        encryptedCiphertext: encrypted.encryptedCiphertext,
         encryptionIv: encrypted.encryptionIv,
         encryptionAuthTag: encrypted.encryptionAuthTag,
         contentSha256: encrypted.contentSha256,
@@ -147,7 +149,8 @@ router.post("/", requireAuth, requireRole("INDIVIDUAL"), async (req, res) => {
       ipAddress: req.ip,
     });
 
-    res.status(201).json({ dataset: created });
+    const { encryptedCiphertext: _omitCreated, ...publicCreated } = created;
+    res.status(201).json({ dataset: publicCreated });
   } catch (err) {
     console.error("Create dataset error:", err);
     res.status(500).json({ error: "Failed to ingest and encrypt dataset" });

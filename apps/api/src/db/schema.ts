@@ -46,6 +46,7 @@ export const datasets = pgTable(
     estimatedValueUsd: doublePrecision("estimated_value_usd").notNull(),
     permissions: jsonb("permissions").$type<DatasetPermissions>().notNull(),
     storageObjectKey: text("storage_object_key").notNull(),
+    encryptedCiphertext: text("encrypted_ciphertext"),
     encryptionIv: text("encryption_iv").notNull(),
     encryptionAuthTag: text("encryption_auth_tag").notNull(),
     contentSha256: text("content_sha256").notNull(),

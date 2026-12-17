@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS datasets (
   estimated_value_usd DOUBLE PRECISION NOT NULL,
   permissions JSONB NOT NULL,
   storage_object_key TEXT NOT NULL,
+  encrypted_ciphertext TEXT,
   encryption_iv TEXT NOT NULL,
   encryption_auth_tag TEXT NOT NULL,
   content_sha256 TEXT NOT NULL,
@@ -201,6 +202,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS audit_created_idx ON audit_logs(created_at);
+ALTER TABLE datasets ADD COLUMN IF NOT EXISTS encrypted_ciphertext TEXT;
 `;
 
 export async function initDatabase(overrideUrl?: string): Promise<OvroDb> {
@@ -210,7 +212,13 @@ export async function initDatabase(overrideUrl?: string): Promise<OvroDb> {
 
   if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
     dbMode = "postgres";
-    pgPool = new Pool({ connectionString: url });
+    const isLocalPg =
+      url.includes("localhost") || url.includes("127.0.0.1");
+    pgPool = new Pool({
+      connectionString: url,
+      ssl: isLocalPg ? false : { rejectUnauthorized: false },
+      max: process.env.VERCEL ? 3 : 10,
+    });
     dbInstance = drizzlePg(pgPool, { schema });
     rawExecutor = async (sql: string) => {
       await pgPool!.query(sql);
