@@ -6,6 +6,19 @@ OVRO is a decentralized personal data economy platform enabling individuals to e
 
 ---
 
+## Live Demo (Stellar Hacks: Full Orbit)
+
+| Resource | Link / Credentials |
+|---|---|
+| **Live Web App** | https://ovro-stellar-hacks-ewgu-murex.vercel.app |
+| **Live API Health** | https://ovro-stellar-hacks-rouge.vercel.app/api/health |
+| **Soroban Contract (Testnet)** | [`CB3J3TGNHX5OYR477ZT2ABC2O6PY53WLXQDEWMQ7T6U7S7AWNWKFNEQX`](https://stellar.expert/explorer/testnet/contract/CB3J3TGNHX5OYR477ZT2ABC2O6PY53WLXQDEWMQ7T6U7S7AWNWKFNEQX) |
+| **Individual Account** | `alex@ovro.io` / `OvroDemo2026!` |
+| **Organization Account** | `research@nordichealth.io` / `OvroDemo2026!` |
+| **Administrator Account** | `admin@ovro.io` / `OvroAdmin2026!` |
+
+---
+
 ## Architecture Overview
 
 ```
